@@ -9,6 +9,7 @@ import { getAgentModel } from "../../ai/ai.config";
 //import { convertArrayToReadableStream } from "ai/test";
 import { renderTerminalMarkdown } from "../../tui/terminal";
 import { runApprovalFlow } from "./approval";
+import { offerCommitAfterChanges } from "../git";
 
 // this function It connects all the pieces together and starts the agent loop.
 export async function runAgentModel(){
@@ -21,7 +22,7 @@ export async function runAgentModel(){
     // check if user cancel or if not then trim goal after tirm "" empty string is falsy
     if(isCancel(goal)||!goal.trim()) return;
 
-    //creates configuration object
+    //creates your configuration object
     const config =defaultAgentConfig();
 
     //It keeps track of actions performed by the agent.
@@ -38,16 +39,14 @@ export async function runAgentModel(){
         // call llm
         model : getAgentModel(),
         // prevent agent from running forever
-        stopWhen:stepCountIs(30),
+        stopWhen:stepCountIs(40),
         instructions:[
             `Workspace root:${config.codebasePath}`,
             `All mutation are stagged until approval.When done, reply with a short summary of what you staged.`,
 
         ].join("\n"),
-
         tools,
     });
-
     // genrate() provided by ai sdk Start the agent's work
     
      const result=await agent.generate({
@@ -81,7 +80,7 @@ export async function runAgentModel(){
     }
     // to free memory and avoid accidental re application of the same actions;
     executor.clearStaging();
-
+    await offerCommitAfterChanges();
   
 
 

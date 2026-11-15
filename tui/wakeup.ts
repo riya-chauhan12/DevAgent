@@ -1,5 +1,5 @@
 import {select ,isCancel} from "@clack/prompts"
-import { runTelegramMode } from "../modes/telegram/index";
+import { runGitMode } from "../modes/git";
 import chalk from "chalk"
 import figlet from "figlet"
 
@@ -47,7 +47,7 @@ const mode= await select({
     message:"which mode you want to proceed with ?",
     options:[
         {value:"cli",label:"CLI"},
-        {value:"telegram",label:"Telegram"},
+        {value:"git",label:"Git"},
         {value:"exit",label:"Exit"}
     ]
 });
@@ -61,9 +61,8 @@ if(mode==="cli"){
     await runCliMode();
     
 }
-else if(mode=="telegram"){
-    console.log(chalk.dim("starting telegram..."))
-      await runTelegramMode();
+else if(mode==="git"){
+    await runGitMode();
 }
 
 }

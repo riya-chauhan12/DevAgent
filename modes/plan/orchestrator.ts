@@ -14,6 +14,7 @@ import { printPlan } from "./selection";
 import { createAgentTools } from "../agent/agentTool";
 import type { PlanStep } from "./types";
 import { createWebTools } from "./web-tools";
+import { offerCommitAfterChanges } from "../git";
 
 function stepPrompt(goal :string, step:PlanStep):string{
     return [`goal:${goal}`,`step:${step.title}`,step.description].join('\n');
@@ -29,7 +30,7 @@ export async function runPlanMode():Promise<void>{
     const selected=await selectSteps(plan)
     if(selected.length===0) return ;
     const procceed =await confirm({
-        message :`Execute $ {selected.length} steps(s)?`,
+        message :`Execute ${selected.length} step(s)?`,
         initialValue:true
     });
     if(isCancel(procceed)|| !procceed) return;
@@ -62,5 +63,6 @@ if(errors.length){
  console.log(chalk.green('\n✔️ Applied\n'));
     }
 executor.clearStaging();
+await offerCommitAfterChanges();
 
 }

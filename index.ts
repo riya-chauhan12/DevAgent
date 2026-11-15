@@ -7,7 +7,7 @@ program.name("DevAgent-build")
 .version("0.01")
 
 
-program.command("wakeup").description("show the banner and pick cli or telegram mode").action(
+program.command("wakeup").description("show the banner and pick cli or git mode").action(
     async()=>{
          console.log("wakeup calling.......")
         await runWakeup();
