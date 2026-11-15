@@ -28,10 +28,6 @@ function printBannerWithShadow(ascii:string){
     }
 
 
-
-
-
-
 export async function runWakeup(){
 
 let ascii:string;
@@ -42,27 +38,31 @@ try{
 }
 
 printBannerWithShadow(ascii)
-// after starting this show options
-const mode= await select({
-    message:"which mode you want to proceed with ?",
-    options:[
-        {value:"cli",label:"CLI"},
-        {value:"git",label:"Git"},
-        {value:"exit",label:"Exit"}
-    ]
-});
-// if user cancel any mode
-if(isCancel(mode)||mode==="exit"){
-   console.log(chalk.dim('\n Goodbye.\n'));
-   return;
-}
-//now options fucntionality
-if(mode==="cli"){
-    await runCliMode();
-    
-}
-else if(mode==="git"){
-    await runGitMode();
+
+// keep showing the main menu until the user picks Exit or presses Ctrl+C
+while(true){
+    const mode= await select({
+        message:"which mode you want to proceed with ?",
+        options:[
+            {value:"cli",label:"CLI"},
+            {value:"git",label:"Git"},
+            {value:"exit",label:"Exit"}
+        ]
+    });
+
+    // if user cancel or picks exit
+    if(isCancel(mode)||mode==="exit"){
+       console.log(chalk.dim('\n Goodbye.\n'));
+       return;
+    }
+
+    //now options fucntionality
+    if(mode==="cli"){
+        await runCliMode();
+    }
+    else if(mode==="git"){
+        await runGitMode();
+    }
 }
 
 }
