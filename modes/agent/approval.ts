@@ -77,6 +77,12 @@ export async function runApprovalFlow(tracker:ActionTracker):Promise<boolean>{
         console.log("\n NO pending file, folder,or shell changes to write")
         return false;
     }
+    const shells = pending.filter((a) => a.type === "tool_execute");
+    if (shells.length) {
+        console.log(chalk.yellow("\n⚠️ These shell commands will run if approved:"));
+        for (const s of shells) console.log(chalk.yellow(`  $ ${s.details.command}`));
+        console.log();
+    }
     const choice =await select({
         message:"Select an action to review",
         options:[
@@ -94,9 +100,10 @@ export async function runApprovalFlow(tracker:ActionTracker):Promise<boolean>{
     }
     if(choice==="all"){
         for(const a of pending){
-             tracker.updateStatus(a.id,"approved",false);
-            return true;
+             tracker.updateStatus(a.id,"approved",true);
+            
         }
+        return true;
     }
     for(const g of groupPending(pending)){
         while(true){
@@ -104,7 +111,7 @@ export async function runApprovalFlow(tracker:ActionTracker):Promise<boolean>{
                 message: chalk.bold(g.label),
                 options:[
                     {value:"accept",label:"Accept"},
-                    {value:"diff",label:"Show diff",hint:g.patch ? "":"N\A"},
+                    {value:"diff",label:"Show diff",hint:g.patch ? "":"N/A"},
                     {value:"reject",label:"Reject"},
                 ],
             })
@@ -117,7 +124,7 @@ export async function runApprovalFlow(tracker:ActionTracker):Promise<boolean>{
     if(opt==="diff"){
         if(g.patch){
             console.log(
-                '\n' + renderTerminalMarkdown('````diff\n' + g.patch + '\n```')
+                '\n' + renderTerminalMarkdown('```diff\n' + g.patch + '\n```')
             )
         }
         continue;
